@@ -120,7 +120,8 @@ DB_PATH=/root/practice6/data/telemetry.sqlite3 python3 inspect_db.py
 
 * `sqlite3 3.40.0`, база создана по `schema.sql`, схема совпадает с контрактом.
 * Контейнер `practice6-storage-1` — `Up (healthy)`.
-* В `measurements` больше 1100 показаний (`TEMP-01` и `HUM-01`), в `actuator_events` —
+* В `measurements` на момент сдачи работы больше 1100 показаний (`TEMP-01` и `HUM-01`),
+  к ПР №8 — 54 755; в `actuator_events` —
   только реальные переключения (`ON` при 35 °C, `OFF` при 29 °C).
 * Страница `http://192.168.40.12:8081/` открывается с WIN-01 и показывает те же значения,
   что и журнал приёмника на CTRL-01.

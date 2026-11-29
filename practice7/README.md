@@ -10,20 +10,20 @@
 
 | Шаг задания | Чем подтверждается |
 |---|---|
-| Prometheus и Grafana установлены как службы, добавлены в автозагрузку | `evidence7/12-services.txt`, скриншоты Grafana и Prometheus |
-| Приёмник CTRL обновлён выданным `receiver.js`, старая отправка работает | `practice4/ctrl/receiver.js`, `evidence7/13-metrics-endpoint.txt` |
-| `prometheus.yml` написан самостоятельно | `practice7/prometheus.yml`, проверка `promtool` — `evidence7/10-promtool.txt` |
-| `prometheus.service` установлен, путь/пользователь/права проверены | `practice7/prometheus.service`, `evidence7/11-unit-check.txt` |
-| Цель `office-controller` в состоянии UP, метрики собираются | `evidence7/02-prometheus-targets.png`, `evidence7/14-metrics-collected.txt` |
+| Prometheus и Grafana установлены как службы, добавлены в автозагрузку | `evidence7/09-services.txt`, скриншоты Grafana и Prometheus |
+| Приёмник CTRL обновлён выданным `receiver.js`, старая отправка работает | `practice4/ctrl/receiver.js`, `evidence7/10-metrics-endpoint.txt` |
+| `prometheus.yml` написан самостоятельно | `practice7/prometheus.yml`, проверка `promtool` — `evidence7/07-promtool.txt` |
+| `prometheus.service` установлен, путь/пользователь/права проверены | `practice7/prometheus.service`, `evidence7/08-unit-check.txt` |
+| Цель `office-controller` в состоянии UP, метрики собираются | `evidence7/02-prometheus-targets.png`, `evidence7/11-metrics-collected.txt` |
 | Источник данных с UID `prometheus-office`, панель импортирована | `practice7/datasource.yml`, `practice7/dashboard-export.json` |
 | Показания TEMP-01, HUM-01, FAN-01, режим AUTO, возраст данных видны | `evidence7/01-grafana-dashboard.png`, `03-grafana-charts.png` |
 | Правила оповещения для каждого датчика, проверка 10 с, Pending 0 | `practice7/rules.yml`, `practice7/alert-rules-export.json` |
-| SMTP и контакт Email привязаны к правилу, письмо доставлено | `practice7/contactpoints.yml`, `practice7/policies.yml`, `evidence7/22-alert-mail.txt` |
-| Остановка только TEMP-01: цель UP, возраст растёт, HUM идёт, алерт горит | `evidence7/15-temp-alert-firing.txt`, `05-grafana-alerts-firing.png` |
-| Возврат TEMP-01 в норму | `evidence7/16-temp-normal.txt` |
-| Самостоятельная проверка HUM-01 | `evidence7/17-hum-alert-firing.txt` |
-| Остановка CTRL-01: DOWN, значения датчиков не выдаются за текущие | `evidence7/18-ctrl-down.txt` |
-| Восстановление CTRL-01 | `evidence7/19-ctrl-recovered.txt` |
+| SMTP и контакт Email привязаны к правилу, письмо доставлено | `practice7/contactpoints.yml`, `practice7/policies.yml`, `evidence7/19-alert-mail.txt` |
+| Остановка только TEMP-01: цель UP, возраст растёт, HUM идёт, алерт горит | `evidence7/12-temp-alert-firing.txt`, `05-grafana-alerts-firing.png` |
+| Возврат TEMP-01 в норму | `evidence7/13-temp-normal.txt` |
+| Самостоятельная проверка HUM-01 | `evidence7/14-hum-alert-firing.txt` |
+| Остановка CTRL-01: DOWN, значения датчиков не выдаются за текущие | `evidence7/15-ctrl-down.txt` |
+| Восстановление CTRL-01 | `evidence7/16-ctrl-recovered.txt` |
 
 ## Файлы
 
@@ -67,7 +67,7 @@ Grafana — в пакете `grafana` (10.3.3). Оба пакета создаю
 `/etc/systemd/system/grafana-server.service.d/smtp.conf`, которые Grafana читает как `GF_SMTP_*`.
 `GF_SMTP_SKIP_VERIFY=true` нужен потому, что postfix на MON-01 отдаёт самоподписанный
 сертификат: без этой опции Grafana падает с ошибкой
-`x509: certificate is not valid for any names` (см. `evidence7/20-smtp-error.txt`).
+`x509: certificate is not valid for any names` (см. `evidence7/17-smtp-error.txt`).
 Письма складываются в локальный ящик `grafana-alerts@MON-01.localdomain`, поэтому доставку
 видно целиком, без внешней почты. Паролей в репозитории нет.
 

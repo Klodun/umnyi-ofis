@@ -20,6 +20,10 @@
 {"status":"ok","version":2,"endpoints":["/api/readings","/api/actuators"]}
 ```
 
+> С ПР №7 на стенде стоит приёмник версии 3 — в нём добавлен `GET /metrics` для Prometheus.
+> Контракты `/api/readings` и `/api/actuators` не изменились, поток датчиков и вентилятора
+> работает как раньше; ответ `/health` теперь отдаёт `"version":3`.
+
 `POST /api/actuators` ждёт тело:
 
 ```json

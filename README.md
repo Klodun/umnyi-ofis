@@ -27,13 +27,14 @@
 
 | Работа | Что сделано | Файлы | Доказательства |
 |---|---|---|---|
-| ПР №1 | план офиса, схема сети, адресация | `docs/plan-office.plan`, `docs/network-scheme.drawio`, `docs/screens/` | экспорт PNG |
-| ПР №2 | стенд GNS3, VLAN, связность | `docs/configs.md`, `docs/screens/pr2-*.png` | скриншоты ping |
-| ПР №3 | Docker и Compose, Nginx, SSH/SCP | `compose.yml` | `evidence/` |
+| ПР №1 | план офиса, схема сети, адресация | `docs/plan-office.plan`, `docs/network-scheme.drawio` | `docs/screens/` |
+| ПР №2 | стенд GNS3, VLAN, связность | `docs/configs.md`, `docs/addresses.md` | `docs/screens/pr2-*.png` |
+| ПР №3 | Docker и Compose, Nginx, SSH/SCP | `compose.yml` | `evidence3/` |
 | ПР №4 | приёмник на CTRL, Node-RED, два датчика | `practice4/` | `evidence4/` |
 | ПР №5 | вентилятор FAN-01 по порогу 30 °C | `practice4/iot/flows.json` | `evidence5/` |
 | ПР №6 | хранение показаний в SQLite | `practice6/` | `evidence6/` |
 | ПР №7 | мониторинг Prometheus и Grafana, оповещения | `practice7/` | `evidence7/` |
+| ПР №8 | подготовка к защите: функциональные тесты, проверка оповещений и писем | `journal.md`, `docs/instruction.docx` | `evidence8/` |
 
 Подробности по работам — в [practice4/README.md](practice4/README.md),
 [practice5/README.md](practice5/README.md), [practice6/README.md](practice6/README.md),
@@ -80,32 +81,30 @@ Prometheus каждые 5 секунд опрашивает `http://192.168.40.1
 если датчик молчит дольше 20 секунд при живом CTRL-01, правило уходит в Alerting и пишет
 письмо на контакт Email. Пропажа самого CTRL-01 отслеживается отдельным правилом по `up`.
 
-Отправку писем выполняет SMTP-сервер, заданный на MON-01 в `/etc/grafana/smtp.env`
-(параметры подключения и пароль приложения в репозиторий не входят). Адрес получателя указан
-в провижининге контакта `Email` только на стенде; в репозитории лежит обезличенный вариант.
+Письма отправляет postfix, установленный на MON-01. Настройки SMTP Grafana получает через
+drop-in службы `/etc/systemd/system/grafana-server.service.d/smtp.conf` (в репозитории —
+`practice7/grafana-smtp.conf`); пароль приложения в репозиторий не входит. Адрес получателя
+указан в провижининге контакта `Email` только на стенде; в репозитории лежит обезличенный вариант.
 
 ## Схема обмена данными
 
 ```
- IOT-01 (192.168.50.10)                     CTRL-01 (192.168.40.10)
- ┌───────────────────────────┐              ┌──────────────────────────────┐
- │ Node-RED :1880            │  POST        │ приёмник :8080               │
- │  inject «Температура»     │ /api/readings│  • проверяет поля запроса    │
- │  inject «Влажность»       │─────────────►│  • хранит последние значения │
- │  switch > 30 °C           │  POST        │  • журнал docker compose     │
- │  change ON / OFF          │ /api/actuators  • GET /metrics              │
- │  rbe «только при смене»   │─────────────►│                              │
- └─────────┬─────────────────┘              └──────────────┬───────────────┘
-           │ POST /api/readings, /api/actuators             │ GET /metrics (5 с)
-           ▼                                               ▼
- ┌───────────────────────────┐              ┌──────────────────────────────┐
- │ DB-01 (192.168.40.12)     │              │ MON-01 (192.168.40.11)       │
- │ хранилище :8081           │              │ Prometheus :9090             │
- │ SQLite telemetry.sqlite3  │              │  └─► Grafana :3000           │
- │  measurements             │              │        • панель датчиков     │
- │  actuator_events          │              │        • правила Alerting    │
- │ веб-страница истории      │              │        • письмо на Email     │
- └───────────────────────────┘              └──────────────────────────────┘
+ IOT-01  Node-RED :1880
+    |
+    |  POST /api/readings — показания каждые 5 секунд (TEMP-01, HUM-01)
+    +--------------------------------->  CTRL-01  приёмник :8080
+    |                                        |
+    |                                        |  GET /metrics — опрос каждые 5 секунд
+    |                                        +---->  MON-01  Prometheus :9090  --->  Grafana :3000
+    |                                                     |                            |
+    |                                                     |                            +--> письмо Email
+    |                                                     +--> правила Alerting
+    |
+    |  POST /api/actuators — только при смене ON/OFF (узел rbe)
+    +--------------------------------->  CTRL-01  приёмник :8080
+    |
+    +--------------------------------->  DB-01  хранилище :8081  SQLite
+                                             measurements, actuator_events
 ```
 
 Показание рождается в Node-RED, уходит параллельно на CTRL-01 и DB-01, а Prometheus забирает
@@ -127,7 +126,7 @@ Prometheus. Поэтому остановка Grafana не влияет на п�
 | `practice5/README.md` | описание логики вентилятора FAN-01 |
 | `practice6/` | хранилище: `compose.yml`, `server.py`, `schema.sql`, `index.html`, `queries.sql` |
 | `practice7/` | мониторинг: `prometheus.yml`, `prometheus.service`, правила и экспорты Grafana |
-| `evidence/` | доказательства ПР №3 |
+| `evidence3/` | доказательства ПР №3 |
 | `evidence4/` … `evidence7/` | доказательства ПР №4–7 |
 | `evidence8/` | доказательства ПР №8: тесты, оповещения, письма |
 
@@ -145,7 +144,7 @@ Prometheus. Поэтому остановка Grafana не влияет на п�
   показания каждые 5 секунд, приёмник пишет их в журнал.
 * ПР №5 — `35` даёт `ON`, `29` даёт `OFF`; в журнале приёмника видны оба состояния.
 * ПР №6 — `sqlite3 3.40.0` на DB-01, контейнер `practice6-storage-1` в состоянии `healthy`,
-  в базе больше 1100 показаний и только реальные переключения вентилятора; страница
+  в базе на момент сдачи работы больше 1100 показаний, к ПР №8 — 54 755 показаний; в `actuator_events` только реальные переключения вентилятора; страница
   `http://192.168.40.12:8081/` показывает те же значения, что и журнал CTRL-01.
 * ПР №7 — `promtool` принимает конфигурацию, цель `office-controller` в состоянии UP;
   на панели видны 38 °C, 45 %, ON, AUTO и возраст показаний около секунды; после остановки

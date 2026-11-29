@@ -125,7 +125,7 @@
   в 10:16:52), событий вентилятора всего 11 за всё время (`OFF` при 25 °C, `ON` при 35 °C);
   на странице `http://192.168.40.12:8081/` карточки HUM-01, TEMP-01 и FAN-01 показывают
   свежее время. Доказательства:
-  `evidence6/04-manual-temp-sql.txt`, `evidence6/05-flow.png`, `evidence6/08-web-ui.png`.
+  `evidence6/03-manual-temp-sql.txt`, `evidence6/04-flow.png`, `evidence6/05-web-ui.png`.
 
 ### Влажность тоже задаётся вручную
 
@@ -135,8 +135,8 @@
 - **Как проверил:** в базе `TEMP-01 = 35.0` и `HUM-01 = 45.0` приходят каждые 5 секунд
   (id 1184/1186 в 10:21:26, id 1185/1187 в 10:21:31); на странице `http://192.168.40.12:8081/`
   карточки HUM-01 45 %, TEMP-01 35 C и FAN-01 ON обновляются одновременно.
-  Доказательства: `evidence6/05-flow.png` (схема с двумя ручными inject),
-  `evidence6/08-web-ui.png` (страница с обоими значениями).
+  Доказательства: `evidence6/04-flow.png` (схема с двумя ручными inject),
+  `evidence6/05-web-ui.png` (страница с обоими значениями).
 
 ### Просмотр показаний на CTRL-01
 
@@ -146,14 +146,14 @@
   журнал `docker compose logs -f --tail=0 receiver` и сохранение журнала в файл для отчёта.
 - **Как проверил:** `sudo ./view.sh 12` на CTRL-01 вывел строки `TEMP-01 29C` и `HUM-01 45%`
   каждые 5 секунд; при смене температуры на 29 °C в базе зафиксировалось `FAN-01 OFF`
-  (до этого `ON` при 35 °C). Доказательство: `evidence6/10-ctrl-view.txt`.
+  (до этого `ON` при 35 °C). Доказательство: `evidence6/06-ctrl-view.txt`.
 
 ### Доработки репозитория
 
 - **Что сделал:** привёл README к виду, удобному для проверки: оглавление, раздел «Быстрый запуск
   стенда» (порядок подъёма трёх сервисов и адреса для браузера), актуальное описание цели проекта
   и ролей IOT/DB, ссылки на вкладку Node-RED и на файлы доказательств. Доказательства разложены
-  по папкам работ (`evidence/`, `evidence4/` … `evidence7/`), конфигурации узлов сведены в один
+  по папкам работ (`evidence3/`, `evidence4/` … `evidence7/`), конфигурации узлов сведены в один
   `docs/configs.md`. Подробности по каждой работе остались в `practiceN/README.md`.
 - **Как проверил:** `git status` — дерево чистое, все файлы отправлены в GitHub; ссылки внутри
   README и `practiceN/README.md` открываются.
@@ -168,7 +168,7 @@
   Docker Compose для мониторинга не использовал — так требует задание.
 - **Как проверил:** `systemctl is-enabled` и `is-active` дают `enabled` и `active`, порты
   9090 и 3000 слушают; оба интерфейса открываются с WIN-01.
-  Доказательства: `evidence7/12-services.txt`, `evidence7/02-prometheus-targets.png`.
+  Доказательства: `evidence7/09-services.txt`, `evidence7/02-prometheus-targets.png`.
 
 ### Приёмник CTRL обновлён до версии 3
 
@@ -178,7 +178,7 @@
   на CTRL и в SQLite не прерывалась.
 - **Как проверил:** `/health` отвечает `version: 3`, `/metrics` отдаёт `office_temperature_celsius`,
   `office_humidity_percent` и `office_sensor_age_seconds`; с MON-01 запрос к `/metrics`
-  возвращает `200` за 2 мс. Доказательство: `evidence7/13-metrics-endpoint.txt`.
+  возвращает `200` за 2 мс. Доказательство: `evidence7/10-metrics-endpoint.txt`.
 
 ### Своя конфигурация Prometheus
 
@@ -187,8 +187,8 @@
   интервала, чтобы опросы не накладывались). Проверил `promtool check config` — `SUCCESS`.
 - **Как проверил:** в Prometheus цель `office-controller` в состоянии UP, последний сбор
   без ошибки; метрики температуры, влажности, режима, состояния вентилятора и времени
-  последнего показания видны в запросах. Доказательства: `evidence7/10-promtool.txt`,
-  `evidence7/02-prometheus-targets.png`, `evidence7/14-metrics-collected.txt`.
+  последнего показания видны в запросах. Доказательства: `evidence7/07-promtool.txt`,
+  `evidence7/02-prometheus-targets.png`, `evidence7/11-metrics-collected.txt`.
 
 ### Модуль systemd и права на каталог данных
 
@@ -197,7 +197,7 @@
   (пользователь uid 900), каталог данных `/var/lib/prometheus` принадлежит
   `prometheus:prometheus` и доступен на запись, `WantedBy=multi-user.target`.
 - **Как проверил:** `sudo -u prometheus test -w /var/lib/prometheus` — запись разрешена.
-  Доказательство: `evidence7/11-unit-check.txt`.
+  Доказательство: `evidence7/08-unit-check.txt`.
 
 ### Источник данных и панель Grafana
 
@@ -242,8 +242,8 @@
   `x509: certificate is not valid for any names, but wanted to match localhost` — postfix
   отдаёт самоподписанный сертификат, а Grafana проверяла его. Добавил
   `GF_SMTP_SKIP_VERIFY=true`, после чего письмо `[FIRING:1] TEMP-01 нет новых показаний`
-  дошло до ящика. Доказательства: `evidence7/20-smtp-error.txt`,
-  `evidence7/21-smtp-fixed.txt`, `evidence7/22-alert-mail.txt`,
+  дошло до ящика. Доказательства: `evidence7/17-smtp-error.txt`,
+  `evidence7/18-smtp-fixed.txt`, `evidence7/19-alert-mail.txt`,
   `evidence7/06-grafana-contacts.png`.
 
 ### Проверка пропажи датчика и пропажи CTRL
@@ -257,9 +257,9 @@
   `connect: connection refused`, все метрики датчиков пропали из Prometheus (на панели «Нет данных»,
   а не последние известные значения), сработало отдельное правило «CTRL-01 недоступен»,
   а правила датчиков остались Normal. После запуска контейнера всё вернулось в норму.
-- Доказательства: `evidence7/15-temp-alert-firing.txt`, `evidence7/16-temp-normal.txt`,
-  `evidence7/17-hum-alert-firing.txt`, `evidence7/18-ctrl-down.txt`,
-  `evidence7/19-ctrl-recovered.txt`.
+- Доказательства: `evidence7/12-temp-alert-firing.txt`, `evidence7/13-temp-normal.txt`,
+  `evidence7/14-hum-alert-firing.txt`, `evidence7/15-ctrl-down.txt`,
+  `evidence7/16-ctrl-recovered.txt`.
 
 ## 19.11 — Практическая работа №8: подготовка системы к защите
 
@@ -271,7 +271,7 @@
   (`prometheus.yml`, правила и контакты Grafana).
 - **Результат:** экспорт `flows_export.json` — 8868 байт, md5 `222774ee8edb1f30b55c938e90db4436`;
   он же записан в `practice4/iot/flows.json`.
-- **Доказательство:** `evidence8/14-flow-export.txt`.
+- **Доказательство:** `evidence8/11-flow-export.txt`.
 
 ### Функциональные тесты
 
@@ -279,11 +279,11 @@
 
 | Время | Тест | Исходное состояние | Ожидалось | Факт | Подтверждение |
 |---|---|---|---|---|---|
-| 15:49:46 | температура 29 °C (ниже порога) | FAN ON, 38 °C | OFF | `office_fan_on = 0`, FAN OFF в базе | `evidence8/10-fan-tests.txt` |
-| 15:49:55 | температура 30 °C (ровно на пороге) | FAN OFF | OFF (условие «больше 30») | `office_fan_on = 0` | `evidence8/10-fan-tests.txt` |
-| 15:50:04 | температура 31 °C (выше порога) | FAN OFF | ON | `office_fan_on = 1`, FAN ON в базе | `evidence8/10-fan-tests.txt` |
-| 15:48:23 | поступление показаний | — | TEMP и HUM каждые 5 с | строки 15:48:13, 15:48:18, 15:48:23 | `evidence8/12-sqlite-checks.txt` |
-| 15:50:40 | новые строки SQLite | 54701 показание | новые записи | новые id, значения 38 °C и 45 % | `evidence8/12-sqlite-checks.txt` |
+| 15:49:46 | температура 29 °C (ниже порога) | FAN ON, 38 °C | OFF | `office_fan_on = 0`, FAN OFF в базе | `evidence8/07-fan-tests.txt` |
+| 15:49:55 | температура 30 °C (ровно на пороге) | FAN OFF | OFF (условие «больше 30») | `office_fan_on = 0` | `evidence8/07-fan-tests.txt` |
+| 15:50:04 | температура 31 °C (выше порога) | FAN OFF | ON | `office_fan_on = 1`, FAN ON в базе | `evidence8/07-fan-tests.txt` |
+| 15:48:23 | поступление показаний | — | TEMP и HUM каждые 5 с | строки 15:48:13, 15:48:18, 15:48:23 | `evidence8/09-sqlite-checks.txt` |
+| 15:50:40 | новые строки SQLite | 54701 показание | новые записи | новые id, значения 38 °C и 45 % | `evidence8/09-sqlite-checks.txt` |
 | 16:37:39 | отображение в Grafana | — | значения совпадают с базой | 38 °C, 45 %, ON, AUTO, возраст 3,9 с | `evidence8/01-grafana-dashboard.png` |
 
 После тестов вентилятор возвращён в рабочее состояние: 38 °C, FAN ON.
@@ -298,13 +298,14 @@
 - **Результат:** правила привязаны к своим датчикам, потеря показаний не подменяется недоступностью
   CTRL: при остановке датчика цель остаётся UP, а при остановке CTRL — наоборот.
 - **Доказательства:** `evidence8/02-prometheus-targets.png`, `evidence8/03-grafana-rules.png`,
-  `evidence8/13-rules-check.txt`.
+  `evidence8/10-rules-check.txt`.
 
 ### Проверка SMTP и доставки писем
 
 - **Что сделал:** проверил, что контакт `Email` содержит реальный ящик и привязан политикой
   к обоим правилам датчиков, а Grafana отправляет письма через SMTP-сервер, настроенный
-  на MON-01 (`/etc/grafana/smtp.env`; параметры и пароль в репозиторий не входят).
+  на MON-01 через drop-in службы `/etc/systemd/system/grafana-server.service.d/smtp.conf`
+  (в репозитории — `practice7/grafana-smtp.conf`; пароль в репозиторий не входит).
 - **Результат:** письма пришли на ящик; папка «Спам» проверена — письма в «Входящих».
 - **Доказательство:** `evidence8/04-letter-temp-firing.png`, `evidence8/05-letter-hum-firing.png`.
 
@@ -317,7 +318,7 @@
   снова `inactive`.
 - **Результат:** письмо `[FIRING:1] TEMP-01 нет новых показаний` получено в 16:24:20,
   письмо о восстановлении `[RESOLVED]` — в 16:24:50.
-- **Доказательства:** `evidence8/11-mail-experiment.txt`, `evidence8/04-letter-temp-firing.png`.
+- **Доказательства:** `evidence8/08-mail-experiment.txt`, `evidence8/04-letter-temp-firing.png`.
 
 ### Опыт 2: остановка только HUM-01
 
@@ -325,7 +326,7 @@
   16:26:28 — после возврата отправки возраст 4,0 с, правило `inactive`.
 - **Результат:** письмо `[FIRING:1] HUM-01 нет новых показаний` получено в 16:25:43,
   восстановление — в 16:26:13.
-- **Доказательства:** `evidence8/11-mail-experiment.txt`, `evidence8/05-letter-hum-firing.png`,
+- **Доказательства:** `evidence8/08-mail-experiment.txt`, `evidence8/05-letter-hum-firing.png`,
   `evidence8/06-letter-hum-resolved.png`.
 
 ### Найденные и исправленные ошибки

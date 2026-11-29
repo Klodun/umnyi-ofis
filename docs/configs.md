@@ -18,8 +18,10 @@ default via 192.168.40.1 dev enp2s0 proto static metric 100
 ```
 
 Сервисы: `docker`, `sshd`. Каталоги: `/root/nginx-test` (ПР №3), `/root/practice4/ctrl` (ПР №4/№6).
-Приёмник показаний: `ctrl-receiver-1` (`node:22-alpine`), `0.0.0.0:8080->8080/tcp`,
-`GET /health` → `HTTP/1.1 200 OK`, `{"status":"ok","version":2,…}`.
+Приёмник показаний: `ctrl-receiver-1` (`node:22-alpine`), `0.0.0.0:8080->8080/tcp`.
+Версия 3 (с ПР №7): `GET /health` → `HTTP/1.1 200 OK`,
+`{"status":"ok","version":3,"endpoints":["/api/readings","/api/actuators","/metrics"]}`.
+Эндпоинт `/metrics` добавлен для Prometheus, контракты `/api/readings` и `/api/actuators` не менялись.
 
 ## MON-01 — мониторинг (РЕД ОС 8)
 
